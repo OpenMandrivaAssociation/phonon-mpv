@@ -1,4 +1,3 @@
-%bcond_with qt4
 %bcond_without qt5
 %bcond_without qt6
 
@@ -15,10 +14,6 @@ Url:		https://github.com/OpenProgger/phonon-mpv
 Source0:	https://github.com/OpenProgger/phonon-mpv/archive/refs/heads/master.tar.gz#/phonon-mpv-%{git}.tar.gz
 %else
 Source0:	http://download.kde.org/stable/phonon/phonon-backend-mpv/%{version}/phonon-backend-mpv-%{version}.tar.xz
-%endif
-%if %{with qt4}
-BuildRequires:	automoc4
-BuildRequires:	pkgconfig(phonon)
 %endif
 BuildRequires:	cmake(ECM)
 BuildRequires:	pkgconfig(mpv)
@@ -59,12 +54,6 @@ Translations for the phonon MPV backends (common to all Qt versions)
 %files translations -f %{name}.lang
 %endif
 
-%if %{with qt4}
-%files
-%{_libdir}/kde4/plugins/phonon_backend/phonon_mpv.so
-%{_datadir}/kde4/services/phononbackends/mpv.desktop
-%endif
-
 %package -n phonon4qt5-mpv
 Summary:	Phonon MPV Backend
 Provides:	phonon4qt5-backend
@@ -93,13 +82,6 @@ Phonon4Qt6 MPV Backend.
 
 %prep
 %autosetup -p1 -n phonon%{!?git:-backend}-mpv-%{?git:master}%{!?git:%{version}}
-%if %{with qt4}
-export CMAKE_BUILD_DIR=build-qt4
-%cmake -DPHONON_BUILD_PHONON4QT5:BOOL=OFF \
-	-DQT_QMAKE_EXECUTABLE=%{_prefix}/lib/qt4/bin/qmake \
-	-G Ninja
-cd ..
-%endif
 
 %if %{with qt5}
 # The cmake_kde5 macro doesn't currently respect CMAKE_BUILD_DIR,
@@ -123,10 +105,6 @@ cd ..
 %endif
 
 %build
-%if %{with qt4}
-%ninja_build -C build-qt4
-%endif
-
 %if %{with qt5}
 %ninja_build -C build
 %endif
@@ -136,10 +114,6 @@ cd ..
 %endif
 
 %install
-%if %{with qt4}
-%ninja_install -C build-qt4
-%endif
-
 %if %{with qt5}
 %ninja_install -C build
 %endif
